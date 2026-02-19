@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:
+             https://fonts.googleapis.com https://fonts.gstatic.com;">
+  <title>Chess Adventure for Kids! 🎮</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+/* ════════════════════════════════════════════════════════════
+   Chess Adventure – Main Stylesheet (standalone / Capacitor)
+   ════════════════════════════════════════════════════════════ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --purple:   #6C5CE7;
+  --purple-d: #5849C7;
+  --gold:     #FDCB6E;
+  --green:    #51CF66;
+  --red:      #FF6B6B;
+  --teal:     #95E1D3;
+  --sq: 42px;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+  color: #333;
+  overflow-x: hidden;
+}
+
+/* ── Container ─────────────────────────────────────────────── */
+.container { max-width: 1600px; margin: 0 auto; padding: 10px; }
+
+/* ════════════════════════════════════════════════════════════
+   NAME-ENTRY OVERLAY (replaces server login)
+   ════════════════════════════════════════════════════════════ */
+.name-entry-overlay {
+  position: fixed; inset: 0;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 9998; padding: 20px;
+}
+.name-entry-box {
+  background: #fff; border-radius: 28px; padding: 40px 32px;
+  max-width: 420px; width: 100%; text-align: center;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.3);
+  animation: slideUp 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes slideUp {
+  from { transform: translateY(60px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+.name-entry-emoji  { font-size: 4.2em; display: block; margin-bottom: 14px; animation: bounce 1.2s infinite; }
+.name-entry-title  { font-family: 'Fredoka One', cursive; font-size: 2em; color: var(--purple); margin-bottom: 8px; }
+.name-entry-sub    { color: #666; font-size: 1em; margin-bottom: 28px; line-height: 1.5; }
+.name-input {
+  width: 100%; padding: 14px 20px; border: 3px solid #e9ecef; border-radius: 50px;
+  font-size: 1.2em; font-family: 'Poppins', sans-serif; font-weight: 600;
+  text-align: center; color: #333; outline: none; transition: border-color 0.2s; margin-bottom: 20px;
+}
+.name-input:focus { border-color: var(--purple); }
+.btn-start-play {
+  background: linear-gradient(135deg,#6C5CE7,#5849C7); color: #fff; border: none;
+  border-radius: 50px; padding: 16px 40px; font-size: 1.2em;
+  font-family: 'Poppins', sans-serif; font-weight: 700; cursor: pointer; width: 100%;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 4px 16px rgba(108,92,231,0.4); touch-action: manipulation;
+}
+.btn-start-play:hover  { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(108,92,231,0.5); }
+.btn-start-play:active { transform: translateY(0); }
+
+/* ════════════════════════════════════════════════════════════
+   HEADER
+   ════════════════════════════════════════════════════════════ */
+.header {
+  background: rgba(255,255,255,0.97); border-radius: 18px;
+  padding: 14px 20px; box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+  margin-bottom: 10px; animation: slideDown 0.4s ease-out;
+}
+@keyframes slideDown {
+  from { transform: translateY(-60px); opacity: 0; }
+  to   { transform: translateY(0);     opacity: 1; }
+}
+.header-content { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.title { font-family: 'Fredoka One', cursive; font-size: clamp(1.3em,4vw,2.2em); color: var(--purple); text-shadow: 2px 2px 0 var(--gold); flex-shrink: 0; }
+.progress-bar-container { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+
+.stars-display, .level-display {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: 50px; animation: pulse 2.5s infinite;
+  box-shadow: 0 3px 10px rgba(253,203,110,0.35);
+}
+.stars-display { background: linear-gradient(135deg,#FDCB6E,#F0B90B); }
+.level-display { background: linear-gradient(135deg,#6C5CE7,#5849C7); box-shadow: 0 3px 10px rgba(108,92,231,0.3); }
+@keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+
+.star-icon, .level-icon { font-size: 1.3em; }
+.star-count, .level-text { font-size: 1.1em; font-weight: 700; color: #fff; }
+.star-label { font-size: 0.85em; color: #fff; font-weight: 600; }
+
+.player-info { display: flex; align-items: center; gap: 8px; padding: 7px 14px; background: #f0eeff; border: 2px solid var(--purple); border-radius: 50px; }
+.player-name-label { font-size: 13px; font-weight: 700; color: var(--purple); white-space: nowrap; }
+.btn-signout { background: var(--purple); color: #fff; border: none; padding: 5px 14px; border-radius: 50px; font-size: 12px; font-weight: 700; cursor: pointer; transition: background 0.2s, transform 0.1s; white-space: nowrap; touch-action: manipulation; }
+.btn-signout:hover  { background: var(--purple-d); }
+.btn-signout:active { transform: scale(0.97); }
+
+/* ════════════════════════════════════════════════════════════
+   MOBILE TABS
+   ════════════════════════════════════════════════════════════ */
+.mobile-tabs { display: none; background: rgba(255,255,255,0.15); border-radius: 14px; padding: 5px; margin-bottom: 8px; gap: 4px; }
+.mobile-tab { flex: 1; padding: 10px 6px; border: none; background: transparent; border-radius: 10px; font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.75); cursor: pointer; transition: all 0.2s; }
+.mobile-tab.active { background: #fff; color: var(--purple); box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+
+/* ════════════════════════════════════════════════════════════
+   MAIN LAYOUT
+   ════════════════════════════════════════════════════════════ */
+.main-content { display: grid; grid-template-columns: 320px 1fr; gap: 12px; animation: fadeIn 0.6s ease-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+.sidebar { background: rgba(255,255,255,0.97); border-radius: 18px; padding: 20px; box-shadow: 0 8px 32px rgba(0,0,0,0.18); max-height: calc(100vh - 160px); overflow-y: auto; }
+.sidebar-title { font-family: 'Fredoka One', cursive; font-size: 1.3em; color: var(--purple); margin-bottom: 16px; text-align: center; }
+
+/* Level cards */
+.level-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+.level-card { background: linear-gradient(135deg,#fff,#f8f9fa); border-radius: 14px; padding: 16px; border: 3px solid #e9ecef; cursor: pointer; transition: all 0.25s ease; position: relative; overflow: hidden; }
+.level-card:hover:not(.locked) { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(108,92,231,0.25); border-color: var(--purple); }
+.level-card.active   { border-color: var(--purple); background: linear-gradient(135deg,#E3E0FF,#F8F7FF); box-shadow: 0 6px 20px rgba(108,92,231,0.35); }
+.level-card.locked   { opacity: 0.6; cursor: not-allowed; }
+.level-card.completed { border-color: var(--green); background: linear-gradient(135deg,#E7F5E9,#F0FFF4); }
+.lock-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.68); display: none; align-items: center; justify-content: center; flex-direction: column; border-radius: 14px; gap: 8px; }
+.level-card.locked .lock-overlay { display: flex; }
+.lock-icon  { font-size: 2.4em; }
+.unlock-text { color: #fff; font-size: 1em; font-weight: 700; }
+.level-icon { font-size: 2em; margin-bottom: 8px; display: block; }
+.level-name { font-size: 1.05em; font-weight: 700; color: #333; margin-bottom: 6px; }
+.level-desc { font-size: 0.82em; color: #666; margin-bottom: 10px; line-height: 1.4; }
+.level-progress { display: flex; align-items: center; gap: 8px; }
+.progress-bar   { flex: 1; height: 10px; background: #e9ecef; border-radius: 8px; overflow: hidden; }
+.progress-fill  { height: 100%; background: linear-gradient(90deg,#51CF66,#37B24D); border-radius: 8px; transition: width 0.4s ease; }
+.progress-text  { font-size: 0.82em; font-weight: 700; color: var(--purple); }
+
+/* Achievements */
+.achievements-section { margin-top: 24px; padding-top: 20px; border-top: 2px solid #e9ecef; }
+.achievements-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; }
+.achievement-badge { background: linear-gradient(135deg,#fff,#f8f9fa); border: 2px solid #e9ecef; border-radius: 12px; padding: 12px 8px; text-align: center; transition: all 0.3s; }
+.achievement-badge.locked   { opacity: 0.35; filter: grayscale(100%); }
+.achievement-badge.unlocked { border-color: var(--gold); background: linear-gradient(135deg,#FFF9E6,#FFFAF0); box-shadow: 0 3px 12px rgba(253,203,110,0.3); animation: unlock 0.5s ease-out; }
+@keyframes unlock { 0% { transform: scale(0.5) rotate(-180deg); opacity: 0; } 60% { transform: scale(1.2) rotate(8deg); } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+.achievement-icon { font-size: 1.8em; display: block; margin-bottom: 6px; }
+.achievement-name { font-size: 0.7em; font-weight: 700; color: #333; display: block; line-height: 1.3; }
+
+/* ════════════════════════════════════════════════════════════
+   GAME AREA
+   ════════════════════════════════════════════════════════════ */
+.game-area { background: rgba(255,255,255,0.97); border-radius: 18px; padding: 24px 20px; box-shadow: 0 8px 32px rgba(0,0,0,0.18); min-height: 500px; position: relative; }
+.screen { display: none; animation: fadeIn 0.4s ease-out; }
+.screen.active { display: block; }
+
+/* Welcome */
+.welcome-content { text-align: center; padding: 30px 16px; }
+.welcome-title { font-family: 'Fredoka One', cursive; font-size: clamp(1.5em,5vw,2.4em); color: var(--purple); margin-bottom: 24px; animation: bounce 1.2s infinite; }
+@keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.welcome-message { margin: 24px 0; }
+.welcome-text { font-size: clamp(1em,3vw,1.2em); color: #555; margin-bottom: 12px; line-height: 1.6; }
+.welcome-chess-emoji { font-size: clamp(4em,12vw,8em); display: block; margin: 20px auto; animation: float 3s ease-in-out infinite; }
+@keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+
+/* Level header */
+.level-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
+.level-title-container { flex: 1; text-align: center; min-width: 0; }
+.game-title { font-family: 'Fredoka One', cursive; font-size: clamp(1.2em,4vw,1.9em); color: var(--purple); margin-bottom: 4px; }
+.game-description { font-size: clamp(0.78em,2.5vw,1em); color: #666; }
+.game-stars { display: flex; align-items: center; gap: 6px; font-size: 1.3em; font-weight: 700; color: var(--gold); white-space: nowrap; }
+
+/* Instructions */
+.instructions-panel { background: linear-gradient(135deg,#E3E0FF,#F8F7FF); border: 2px solid var(--purple); border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; }
+.speak-btn { background: linear-gradient(135deg,#51CF66,#37B24D); color: #fff; border: none; border-radius: 50px; padding: 10px 18px; font-size: 1em; cursor: pointer; transition: transform 0.2s; box-shadow: 0 3px 10px rgba(81,207,102,0.3); flex-shrink: 0; white-space: nowrap; touch-action: manipulation; }
+.speak-btn:hover { transform: scale(1.06); }
+.instructions-text { flex: 1; font-size: clamp(0.85em,2.5vw,1.1em); color: #333; font-weight: 600; line-height: 1.5; }
+
+/* ════════════════════════════════════════════════════════════
+   CHESS BOARD
+   ════════════════════════════════════════════════════════════ */
+.board-container { display: flex; justify-content: center; align-items: center; margin: 16px 0; width: 100%; }
+.chess-board { display: grid; grid-template-columns: repeat(8,var(--sq)); grid-template-rows: repeat(8,var(--sq)); border: 4px solid var(--purple); border-radius: 8px; overflow: hidden; box-shadow: 0 8px 32px rgba(0,0,0,0.25); touch-action: manipulation; }
+.square { width: var(--sq); height: var(--sq); display: flex; align-items: center; justify-content: center; font-size: calc(var(--sq)*0.58); cursor: pointer; transition: filter 0.15s, transform 0.15s; position: relative; user-select: none; -webkit-tap-highlight-color: transparent; }
+.square.light { background: #F0D9B5; }
+.square.dark  { background: #B58863; }
+.square:hover        { filter: brightness(1.15); z-index: 10; }
+.square.selected     { background: #7DCFBD !important; box-shadow: inset 0 0 16px rgba(0,0,0,0.25); }
+.square.valid-move   { background: var(--green) !important; animation: glow 1s infinite; }
+.square.target       { background: var(--gold)  !important; animation: targetGlow 1s infinite; }
+.square.correct      { background: var(--green) !important; animation: correctFlash 0.4s; }
+.square.incorrect    { background: var(--red)   !important; animation: shake 0.4s; }
+@keyframes glow       { 0%,100% { box-shadow: inset 0 0 16px rgba(81,207,102,0.5); } 50% { box-shadow: inset 0 0 28px rgba(81,207,102,0.9); } }
+@keyframes targetGlow { 0%,100% { box-shadow: inset 0 0 16px rgba(253,203,110,0.5); } 50% { box-shadow: inset 0 0 28px rgba(253,203,110,0.9); } }
+@keyframes correctFlash { 0%,100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+@keyframes shake        { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+.square.hint::after { content: '💡'; position: absolute; top: 3px; right: 3px; font-size: 0.45em; animation: bounce 1s infinite; }
+.piece {
+  font-size: var(--sq);      /* Unicode chess glyphs use ~75% of em-box */
+  line-height: 1;
+  overflow: visible;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.2s;
+  animation: pieceAppear 0.4s ease-out;
+}
+@keyframes pieceAppear { from { transform: scale(0) rotate(180deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+.piece:hover { transform: scale(1.15); }
+
+/* Controls */
+.game-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.exercise-counter { text-align: center; margin-top: 14px; font-size: 1.1em; font-weight: 700; color: var(--purple); }
+
+/* Completion */
+.completion-content { text-align: center; padding: 24px 16px; }
+.completion-animation { margin: 24px 0; }
+.trophy-icon { font-size: clamp(4em,12vw,8em); display: block; animation: trophyBounce 0.8s ease-out; }
+@keyframes trophyBounce { 0% { transform: translateY(-120px) rotate(-180deg); opacity: 0; } 60% { transform: translateY(12px) rotate(8deg); } 100% { transform: translateY(0) rotate(0); opacity: 1; } }
+.stars-earned { display: flex; justify-content: center; gap: 16px; margin-top: 16px; }
+.star.big { font-size: clamp(2em,8vw,4em); animation: starPop 0.5s ease-out both; }
+.star.big:nth-child(1) { animation-delay: 0.15s; }
+.star.big:nth-child(2) { animation-delay: 0.3s; }
+.star.big:nth-child(3) { animation-delay: 0.45s; }
+@keyframes starPop { 0% { transform: scale(0) rotate(-180deg); opacity: 0; } 60% { transform: scale(1.3) rotate(8deg); } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+.completion-title { font-family:'Fredoka One',cursive; font-size: clamp(1.6em,5vw,2.8em); color: var(--purple); margin: 20px 0; }
+.completion-message { font-size: clamp(1em,3vw,1.4em); color: #666; margin-bottom: 20px; }
+.completion-stats { display: flex; justify-content: center; gap: 40px; margin: 24px 0; flex-wrap: wrap; }
+.stat { display: flex; flex-direction: column; align-items: center; }
+.stat-value { font-size: clamp(2em,6vw,3em); font-weight: 700; color: var(--purple); }
+.stat-label { font-size: 1em; color: #666; }
+.new-achievements { background: linear-gradient(135deg,#FFF9E6,#FFFAF0); border: 3px solid var(--gold); border-radius: 14px; padding: 20px; margin: 20px 0; }
+.new-achievements h3 { color: #E0A800; font-size: 1.3em; margin-bottom: 12px; }
+.completion-actions { display: flex; justify-content: center; gap: 16px; margin-top: 28px; flex-wrap: wrap; }
+
+/* Buttons */
+.btn { padding: 12px 24px; border: none; border-radius: 50px; font-size: 1em; font-weight: 700; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; font-family: 'Poppins', sans-serif; box-shadow: 0 3px 12px rgba(0,0,0,0.18); touch-action: manipulation; }
+.btn:hover  { transform: translateY(-2px); box-shadow: 0 5px 18px rgba(0,0,0,0.22); }
+.btn:active { transform: translateY(0); }
+.btn-primary   { background: linear-gradient(135deg,#6C5CE7,#5849C7); color: #fff; }
+.btn-secondary { background: linear-gradient(135deg,#95E1D3,#7DCFBD); color: #fff; }
+.btn-large     { font-size: 1.3em; padding: 16px 40px; }
+.btn-back      { background: linear-gradient(135deg,#F38181,#E66767); color: #fff; padding: 10px 18px; font-size: 0.9em; }
+.btn-hint      { background: linear-gradient(135deg,#FDCB6E,#F0B90B); color: #fff; }
+.btn-reset     { background: linear-gradient(135deg,#FF6B6B,#EE5A52); color: #fff; }
+.btn-next      { background: linear-gradient(135deg,#51CF66,#37B24D); color: #fff; }
+
+/* Celebration */
+.celebration-overlay { position: fixed; inset: 0; background: rgba(108,92,231,0.92); display: none; align-items: center; justify-content: center; z-index: 1000; animation: fadeIn 0.25s; }
+.celebration-overlay.active { display: flex; }
+.confetti { position: absolute; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
+.celebration-message { position: relative; z-index: 10; text-align: center; padding: 20px; }
+.celebration-icon { font-size: clamp(4em,15vw,8em); display: block; margin-bottom: 16px; animation: bounce 1s infinite; }
+.celebration-text { font-size: clamp(1.5em,5vw,3em); font-weight: 700; color: #fff; text-shadow: 2px 2px 0 rgba(0,0,0,0.25); }
+
+/* Scrollbar */
+.sidebar::-webkit-scrollbar       { width: 6px; }
+.sidebar::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 8px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--purple); border-radius: 8px; }
+
+/* Reset Progress */
+.reset-section { margin-top: 28px; padding: 18px 16px 10px; border-top: 2px dashed #e4deff; text-align: center; }
+.btn-reset-progress { background: transparent; border: 2px solid #d0c8f0; color: #aaa; border-radius: 50px; padding: 9px 20px; font-size: 0.82em; font-family: 'Poppins', sans-serif; font-weight: 600; cursor: pointer; transition: all 0.2s; touch-action: manipulation; }
+.btn-reset-progress:hover { border-color: #FF6B6B; color: #FF6B6B; background: #fff5f5; }
+.reset-hint { margin: 8px 0 0; font-size: 0.72em; color: #ccc; }
+
+/* Reset modal */
+.reset-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; z-index: 9999; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; padding: 16px; }
+.reset-modal-overlay.visible { opacity: 1; pointer-events: all; }
+.reset-modal-box { background: #fff; border-radius: 24px; padding: 36px 28px 28px; max-width: 380px; width: 100%; text-align: center; box-shadow: 0 24px 64px rgba(0,0,0,0.3); transform: scale(0.88) translateY(12px); transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1); }
+.reset-modal-overlay.visible .reset-modal-box { transform: scale(1) translateY(0); }
+.reset-modal-icon { font-size: 3.2em; margin-bottom: 10px; animation: warnPulse 1.5s ease-in-out infinite; }
+@keyframes warnPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+.reset-modal-title { font-family: 'Fredoka One', cursive; font-size: 1.6em; color: #333; margin: 0 0 10px; }
+.reset-modal-msg   { color: #666; font-size: 0.95em; line-height: 1.55; margin: 0 0 28px; }
+.reset-modal-buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.btn-modal-cancel  { background: var(--green); color: #fff; border: none; border-radius: 50px; padding: 13px 26px; font-size: 0.95em; font-family: 'Poppins', sans-serif; font-weight: 700; cursor: pointer; transition: filter 0.15s; touch-action: manipulation; }
+.btn-modal-cancel:hover  { filter: brightness(1.1); }
+.btn-modal-confirm { background: #FF6B6B; color: #fff; border: none; border-radius: 50px; padding: 13px 26px; font-size: 0.95em; font-family: 'Poppins', sans-serif; font-weight: 700; cursor: pointer; transition: background 0.15s; touch-action: manipulation; }
+.btn-modal-confirm:hover { background: #e55555; }
+
+/* ════════════════════════════════════════════════════════════
+   RESPONSIVE BREAKPOINTS
+   ════════════════════════════════════════════════════════════ */
+@media (min-width: 1200px) {
+  :root { --sq: 70px; }
+  .container { padding: 20px; }
+  .header { padding: 20px 30px; margin-bottom: 16px; }
+  .main-content { grid-template-columns: 350px 1fr; gap: 20px; }
+  .sidebar { max-height: calc(100vh - 180px); }
+  .game-area { padding: 28px 30px; }
+}
+@media (min-width: 900px) and (max-width: 1199px) {
+  :root { --sq: 58px; }
+  .main-content { grid-template-columns: 290px 1fr; }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  :root { --sq: 50px; }
+  .main-content { grid-template-columns: 1fr; }
+  .sidebar { max-height: none; order: 2; }
+  .game-area { order: 1; }
+  .achievements-grid { grid-template-columns: repeat(4,1fr); }
+}
+@media (max-width: 599px) {
+  :root { --sq: calc((100vw - 56px) / 8); }
+  .container { padding: 8px; }
+  .header { padding: 10px 14px; border-radius: 14px; margin-bottom: 6px; }
+  .title { font-size: 1.2em; }
+  .progress-bar-container { gap: 6px; }
+  .stars-display, .level-display { padding: 6px 12px; }
+  .star-icon, .level-icon { font-size: 1.1em; }
+  .star-count, .level-text { font-size: 0.95em; }
+  .star-label { display: none; }
+  .player-info { padding: 5px 10px; }
+  .player-name-label { font-size: 12px; }
+  .btn-signout { padding: 4px 10px; font-size: 11px; }
+  .mobile-tabs { display: flex; }
+  .main-content { display: block; gap: 0; }
+  .sidebar { display: none; max-height: none; border-radius: 14px; padding: 16px; }
+  .game-area { border-radius: 14px; padding: 14px 12px; min-height: 0; }
+  .level-header { gap: 8px; }
+  .btn-back { padding: 8px 14px; font-size: 0.82em; }
+  .game-stars { font-size: 1.1em; }
+  .instructions-panel { padding: 10px 12px; gap: 8px; flex-wrap: wrap; }
+  .speak-btn { padding: 8px 14px; font-size: 0.9em; }
+  .instructions-text { font-size: 0.88em; }
+  .chess-board { border-width: 3px; border-radius: 6px; }
+  .square { font-size: calc(var(--sq)*0.55); }
+  .game-controls { gap: 8px; margin-top: 12px; }
+  .btn { padding: 10px 18px; font-size: 0.9em; }
+  .btn-large { font-size: 1.1em; padding: 14px 28px; }
+  .completion-content { padding: 16px 10px; }
+  .completion-stats { gap: 24px; }
+  .welcome-content { padding: 20px 8px; }
+  .achievements-grid { grid-template-columns: repeat(3,1fr); }
+}
+@media (max-width: 360px) {
+  :root { --sq: calc((100vw - 44px) / 8); }
+  .achievements-grid { grid-template-columns: repeat(2,1fr); }
+}
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     NAME ENTRY OVERLAY  (shown on first launch; replaces login)
+     ══════════════════════════════════════════════════════════ -->
+<div id="name-entry-overlay" class="name-entry-overlay" style="display:none;">
+  <div class="name-entry-box">
+    <span class="name-entry-emoji">♟️</span>
+    <h2 class="name-entry-title">Chess Adventure!</h2>
+    <p class="name-entry-sub">What's your name, little champion? 🌟</p>
+    <input id="player-name-input" class="name-input" type="text"
+           placeholder="Enter your name…" maxlength="20" autocomplete="off">
+    <button class="btn-start-play" onclick="startWithName()">🚀 Let's Play!</button>
+  </div>
+</div>
+
+<div class="container">
+  <!-- Header -->
+  <header class="header">
+    <div class="header-content">
+      <h1 class="title">🏰 Chess Adventure! 🏰</h1>
+      <div class="progress-bar-container">
+        <div class="stars-display">
+          <span class="star-icon">⭐</span>
+          <span id="total-stars" class="star-count">0</span>
+          <span class="star-label">Stars</span>
+        </div>
+        <div class="level-display">
+          <span class="level-icon">🎯</span>
+          <span id="current-level-display" class="level-text">Level 1</span>
+        </div>
+        <div class="player-info">
+          <span class="player-name-label">👤 <span id="player-name">Player</span></span>
+          <button class="btn-signout" onclick="logoutPlayer()">Sign Out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Tabs -->
+  <div class="mobile-tabs">
+    <button class="mobile-tab active" onclick="showMobileTab('game', this)">🎮 Play</button>
+    <button class="mobile-tab" onclick="showMobileTab('journey', this)">🌟 Journey</button>
+    <button class="mobile-tab" onclick="showMobileTab('awards', this)">🏆 Awards</button>
+  </div>
+
+  <div class="main-content">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar-panel">
+      <h2 class="sidebar-title">🌟 Your Journey</h2>
+      <div id="level-list" class="level-list"></div>
+
+      <div class="achievements-section">
+        <h2 class="sidebar-title">🏆 Achievements</h2>
+        <div id="achievements-list" class="achievements-grid"></div>
+      </div>
+
+      <div class="reset-section">
+        <button class="btn-reset-progress" onclick="showResetConfirm()">🔄 Reset All Progress</button>
+        <p class="reset-hint">Start over from the beginning</p>
+      </div>
+    </aside>
+
+    <!-- Game Area -->
+    <main class="game-area">
+
+      <!-- Welcome Screen -->
+      <div id="welcome-screen" class="screen active">
+        <div class="welcome-content">
+          <h2 class="welcome-title">🎉 Welcome to Chess Adventure! 🎉</h2>
+          <div class="welcome-message">
+            <p class="welcome-text">Hi there, little chess champion! 👋</p>
+            <p class="welcome-text">Let's learn chess together through fun games and adventures!</p>
+            <span class="welcome-chess-emoji">♟️</span>
+          </div>
+          <button class="btn btn-primary btn-large" onclick="startLearning()">
+            🚀 Start Your Adventure!
+          </button>
+        </div>
+      </div>
+
+      <!-- Game Screen -->
+      <div id="game-screen" class="screen">
+        <div class="level-header">
+          <button class="btn btn-back" onclick="backToMenu()">⬅️ Back</button>
+          <div class="level-title-container">
+            <h2 id="game-title" class="game-title">Level Title</h2>
+            <p id="game-description" class="game-description">Description</p>
+          </div>
+          <div class="game-stars">
+            <span class="star-icon">⭐</span>
+            <span id="game-stars-count">0</span>/<span id="game-stars-total">1</span>
+          </div>
+        </div>
+
+        <div class="instructions-panel">
+          <button class="speak-btn" onclick="speakInstructions()">🔊 Listen</button>
+          <p id="instructions-text" class="instructions-text">Click a piece to see where it can move!</p>
+        </div>
+
+        <div class="board-container">
+          <div id="chess-board" class="chess-board"></div>
+        </div>
+
+        <div class="game-controls">
+          <button class="btn btn-hint"  onclick="showHint()">💡 Hint</button>
+          <button class="btn btn-reset" onclick="resetExercise()">🔄 Try Again</button>
+          <button class="btn btn-next"  onclick="nextExercise()" style="display:none;">➡️ Next</button>
+        </div>
+
+        <div class="exercise-counter">
+          Exercise <span id="current-exercise">1</span> of <span id="total-exercises">5</span>
+        </div>
+      </div>
+
+      <!-- Completion Screen -->
+      <div id="completion-screen" class="screen">
+        <div class="completion-content">
+          <div class="completion-animation">
+            <div class="trophy-icon">🏆</div>
+            <div class="stars-earned">
+              <span class="star big">⭐</span>
+              <span class="star big">⭐</span>
+              <span class="star big">⭐</span>
+            </div>
+          </div>
+          <h2 class="completion-title">Awesome Job! 🎉</h2>
+          <p class="completion-message">You completed <span id="completed-level-name">the level</span>!</p>
+          <div class="completion-stats">
+            <div class="stat">
+              <span class="stat-value" id="stars-earned">0</span>
+              <span class="stat-label">Stars Earned</span>
+            </div>
+            <div class="stat">
+              <span class="stat-value" id="exercises-done">0</span>
+              <span class="stat-label">Exercises Done</span>
+            </div>
+          </div>
+          <div class="new-achievements" id="new-achievements" style="display:none;">
+            <h3>🎖️ New Achievement!</h3>
+            <div id="new-achievement-list"></div>
+          </div>
+          <div class="completion-actions">
+            <button class="btn btn-secondary" onclick="backToMenu()">🏠 Main Menu</button>
+            <button class="btn btn-primary"   onclick="continueToNextLevel()">➡️ Continue</button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Celebration Overlay -->
+<div id="celebration-overlay" class="celebration-overlay">
+  <div class="confetti"></div>
+  <div class="celebration-message">
+    <span class="celebration-icon">🎉</span>
+    <span class="celebration-text"></span>
+  </div>
+</div>
+
+<!-- Reset Confirmation Modal -->
+<div id="reset-modal" class="reset-modal-overlay" onclick="if(event.target===this)hideResetConfirm()">
+  <div class="reset-modal-box">
+    <div class="reset-modal-icon">⚠️</div>
+    <h3 class="reset-modal-title">Start Over?</h3>
+    <p class="reset-modal-msg">This will erase <strong>ALL</strong> your stars, levels, and achievements forever. Are you sure?</p>
+    <div class="reset-modal-buttons">
+      <button class="btn-modal-cancel"  onclick="hideResetConfirm()">❌ Cancel</button>
+      <button class="btn-modal-confirm" onclick="resetProgress()">🔄 Yes, Reset Everything</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════════════════
+   Chess Adventure – Game Logic  (standalone / localStorage)
+   All server API calls removed — progress stored on-device.
+   ════════════════════════════════════════════════════════════ */
+
+// ── Piece unicode ──────────────────────────────────────────
+const PIECES = {
+    rook:   { white: '♜', black: '♖', name: 'Rook'   },
+    bishop: { white: '♝', black: '♗', name: 'Bishop' },
+    knight: { white: '♞', black: '♘', name: 'Knight' },
+    pawn:   { white: '♟', black: '♙', name: 'Pawn'   },
+    king:   { white: '♚', black: '♔', name: 'King'   },
+    queen:  { white: '♛', black: '♕', name: 'Queen'  }
+};
+
+// ── Game state ─────────────────────────────────────────────
+let gameState = {
+    currentLevel:    1,
+    currentExercise: 1,
+    selectedSquare:  null,
+    board:           Array(8).fill(null).map(() => Array(8).fill(null)),
+    exerciseData:    null,
+    starsEarned:     0,
+    exerciseStartTime: null,
+    dbLevelProgress: {},
+    progress: {
+        total_stars:    0,
+        current_level:  1,
+        level_progress: {},
+        achievements:   []
+    }
+};
+
+// ── Level configurations ───────────────────────────────────
+const LEVEL_CONFIGS = {
+    1: {
+        name: 'Rook Roads 🚗', piece: 'rook',
+        exercises: [
+            { instruction: 'Help the Rook drive from the bottom-left to the top-right! Rooks move in straight lines like cars on roads.', start: [7,0], target: [0,7], obstacles: [[3,0],[3,7],[7,3],[0,3]] },
+            { instruction: 'Drive the Rook to collect all 3 stars! ⭐⭐⭐', start: [4,4], targets: [[0,4],[4,0],[4,7]], multiTarget: true },
+            { instruction: 'Navigate around the obstacles to reach the finish!', start: [7,0], target: [0,7], obstacles: [[3,0],[3,1],[3,2],[3,3],[5,4],[5,5],[5,6],[5,7]] },
+            { instruction: 'Quick challenge! Get to the star in the fewest moves!', start: [7,4], target: [0,4], obstacles: [[3,3],[3,4],[3,5]] },
+            { instruction: 'Final Rook challenge! Show me your best driving! 🚗', start: [0,0], targets: [[0,7],[7,7],[7,0]], multiTarget: true, obstacles: [[2,2],[2,5],[5,2],[5,5]] }
+        ]
+    },
+    2: {
+        name: 'Bishop Rails 🚂', piece: 'bishop',
+        exercises: [
+            { instruction: 'The Bishop travels on diagonal train tracks! Move from corner to corner.', start: [7,0], target: [0,7], highlightDiagonals: true },
+            { instruction: "Bishops can only move on their color! Collect the stars on the light squares.", start: [7,2], targets: [[5,0],[3,4],[1,6]], multiTarget: true },
+            { instruction: 'Navigate the diagonal tracks around obstacles!', start: [7,0], target: [0,7], obstacles: [[5,2],[4,3],[3,4],[2,5]] },
+            { instruction: 'Use diagonal movement to collect all three stars! 🌟', start: [4,4], targets: [[1,1],[6,2],[2,6]], multiTarget: true },
+            { instruction: 'Master challenge! Navigate to all corners on your color!', start: [0,0], targets: [[0,2],[2,0],[7,7]], multiTarget: true, obstacles: [[3,3],[4,4]] }
+        ]
+    },
+    3: {
+        name: "Knight's Tour ⭐", piece: 'knight',
+        exercises: [
+            { instruction: 'Knights jump in an L-shape: 2 squares one way, then 1 square perpendicular! Like an L!', start: [7,1], target: [5,0], showLShape: true },
+            { instruction: 'Jump over obstacles! Knights can jump over other pieces!', start: [7,1], target: [0,0], obstacles: [[6,0],[6,1],[6,2],[5,1]] },
+            { instruction: 'Collect all the stars with your knight jumps! ⭐⭐⭐', start: [4,4], targets: [[2,3],[2,5],[6,3]], multiTarget: true },
+            { instruction: 'Navigate the knight through the maze!', start: [0,0], target: [7,7], obstacles: [[2,2],[2,3],[2,4],[2,5],[5,2],[5,3],[5,4],[5,5]] },
+            { instruction: 'Challenge! Visit 5 different squares in sequence!', start: [0,0], targets: [[2,1],[3,3],[5,4],[6,6],[7,4]], multiTarget: true, sequential: true },
+            { instruction: 'Master the L-shape! Final knight challenge! 🐴', start: [3,3], targets: [[0,0],[0,7],[7,0],[7,7]], multiTarget: true }
+        ]
+    },
+    4: {
+        name: 'Pawn Wars ⚔️', piece: 'pawn',
+        exercises: [
+            { instruction: 'Pawns march forward like little soldiers! They can move 1 or 2 squares on their first move.', start: [6,4], target: [4,4], firstMove: true },
+            { instruction: 'After the first move, pawns can only move 1 square forward.', start: [5,3], target: [2,3] },
+            { instruction: 'Pawns capture diagonally! Move your pawn to capture (shown as 🎯)', start: [5,4], target: [4,5], captures: [[4,5]], showCapture: true },
+            { instruction: 'March your pawn forward avoiding obstacles!', start: [6,4], target: [1,4], obstacles: [[4,3],[4,5],[3,3],[3,5]] },
+            { instruction: 'Final pawn challenge! March to the end! ⚔️', start: [6,1], target: [0,1], obstacles: [[5,0],[5,2],[3,0],[3,2]] }
+        ]
+    },
+    5: {
+        name: 'Royal Safety 👑', piece: 'royal',
+        exercises: [
+            { instruction: 'The King moves one square in any direction! Keep the King safe!', start: [7,4], target: [5,4], piece: 'king', dangerZones: [[5,3],[5,5]] },
+            { instruction: 'Move the King to safety, avoiding all danger zones (marked in red)!', start: [7,0], target: [0,7], piece: 'king', dangerZones: [[6,1],[5,2],[4,3],[3,4],[2,5],[1,6]] },
+            { instruction: 'The Queen is the most powerful! She moves like both a Rook and Bishop!', start: [7,3], target: [0,3], piece: 'queen' },
+            { instruction: "Use the Queen's power to collect all stars! 👑⭐", start: [4,4], targets: [[0,0],[0,7],[7,0]], multiTarget: true, piece: 'queen' },
+            { instruction: 'Protect the King! Move him away from danger!', start: [7,4], target: [7,0], piece: 'king', dangerZones: [[6,3],[6,4],[6,5],[7,5]] },
+            { instruction: 'Final Royal Challenge! Navigate the Queen through the maze! 👑', start: [0,0], target: [7,7], piece: 'queen', obstacles: [[2,2],[2,5],[5,2],[5,5],[3,3],[3,4],[4,3],[4,4]] }
+        ]
+    },
+    6: {
+        name: 'Mini Chess Master 🏆', piece: 'all',
+        exercises: [
+            { instruction: 'Choose the right piece! Move ANY piece to reach the star!', pieces: [{type:'rook',pos:[7,0]},{type:'bishop',pos:[7,2]},{type:'knight',pos:[7,1]}], target: [0,0], multiPiece: true },
+            { instruction: 'Puzzle time! Find the best move to reach all stars!', pieces: [{type:'queen',pos:[4,4]}], targets: [[0,0],[0,7],[7,7]], multiTarget: true, multiPiece: true },
+            { instruction: 'Knight and Rook teamwork! Use both to collect stars!', pieces: [{type:'knight',pos:[7,1]},{type:'rook',pos:[7,0]}], targets: [[5,0],[0,4]], multiTarget: true, multiPiece: true },
+            { instruction: 'Protect the King! Move him to safety while avoiding danger!', pieces: [{type:'king',pos:[7,4]}], target: [7,0], dangerZones: [[6,3],[6,4],[6,5]], multiPiece: true },
+            { instruction: 'Advanced puzzle! Use the Queen to checkmate! (Trap the King)', pieces: [{type:'queen',pos:[4,4]},{type:'king',pos:[0,0],enemy:true}], target: [0,1], multiPiece: true, checkmate: true },
+            { instruction: 'Master puzzle! Use all pieces to control the board!', pieces: [{type:'rook',pos:[7,0]},{type:'knight',pos:[7,1]},{type:'bishop',pos:[7,2]}], targets: [[0,0],[0,7],[7,7]], multiTarget: true, multiPiece: true },
+            { instruction: 'Final Boss! Complex puzzle with multiple pieces!', pieces: [{type:'queen',pos:[7,3]},{type:'rook',pos:[7,0]},{type:'bishop',pos:[7,2]}], targets: [[0,0],[0,4],[0,7]], multiTarget: true, multiPiece: true, obstacles: [[3,3],[3,4],[4,3],[4,4]] },
+            { instruction: '🎉 ULTIMATE CHALLENGE! You are a Chess Master! 🎉', pieces: [{type:'king',pos:[7,4]},{type:'queen',pos:[7,3]},{type:'rook',pos:[7,0]},{type:'rook',pos:[7,7]},{type:'bishop',pos:[7,2]},{type:'knight',pos:[7,1]}], target: [0,4], multiPiece: true, ultimate: true }
+        ]
+    },
+    7: {
+        name: 'Piece Pairs 🤝', piece: 'all',
+        exercises: [
+            { instruction: 'Teamwork! Move BOTH pieces to their ⭐ targets!', pieces: [{type:'rook',pos:[7,0]},{type:'knight',pos:[7,6]}], targets: [[0,0],[5,7]], multiTarget: true, multiPiece: true },
+            { instruction: 'Bishops work best in pairs! Move both to their stars!', pieces: [{type:'bishop',pos:[7,2]},{type:'bishop',pos:[7,5]}], targets: [[4,5],[4,2]], multiTarget: true, multiPiece: true },
+            { instruction: 'Queen and Bishop diagonal sweep! Collect both stars!', pieces: [{type:'queen',pos:[7,3]},{type:'bishop',pos:[0,0]}], targets: [[0,3],[7,7]], multiTarget: true, multiPiece: true },
+            { instruction: 'Two knights jumping in L-shapes! Guide both to their stars!', pieces: [{type:'knight',pos:[0,1]},{type:'knight',pos:[0,6]}], targets: [[2,0],[2,7]], multiTarget: true, multiPiece: true },
+            { instruction: 'Rooks go straight, Bishops go diagonal! Collect both stars!', pieces: [{type:'rook',pos:[7,7]},{type:'bishop',pos:[7,5]}], targets: [[0,7],[4,2]], multiTarget: true, multiPiece: true },
+            { instruction: 'Grand Pairs Finale! Three pieces, three stars — you can do it! 🌟', pieces: [{type:'queen',pos:[3,3]},{type:'rook',pos:[7,7]},{type:'bishop',pos:[0,6]}], targets: [[0,3],[7,0],[3,3]], multiTarget: true, multiPiece: true }
+        ]
+    },
+    8: {
+        name: 'Grand Master! 🏅', piece: 'all',
+        exercises: [
+            { instruction: 'King needs an escort! Move both pieces to safety!', pieces: [{type:'king',pos:[7,4]},{type:'rook',pos:[7,0]}], targets: [[3,4],[3,0]], dangerZones: [[6,3],[6,4],[6,5]], multiTarget: true, multiPiece: true },
+            { instruction: 'Three pieces, three stars — work together to collect them all!', pieces: [{type:'queen',pos:[7,3]},{type:'rook',pos:[7,0]},{type:'knight',pos:[7,6]}], targets: [[0,3],[0,0],[5,7]], multiTarget: true, multiPiece: true },
+            { instruction: 'Obstacles everywhere! Find the path for each piece!', pieces: [{type:'bishop',pos:[7,2]},{type:'rook',pos:[0,0]}], targets: [[3,6],[7,7]], obstacles: [[4,4],[3,3],[5,5]], multiTarget: true, multiPiece: true },
+            { instruction: 'Four pieces, four stars! The greatest challenge yet! ♟️', pieces: [{type:'queen',pos:[4,4]},{type:'rook',pos:[7,0]},{type:'bishop',pos:[0,7]},{type:'knight',pos:[0,0]}], targets: [[0,4],[7,7],[5,2],[2,1]], multiTarget: true, multiPiece: true },
+            { instruction: 'Maze challenge! Every piece must navigate around the obstacles!', pieces: [{type:'rook',pos:[7,0]},{type:'queen',pos:[0,7]},{type:'knight',pos:[7,7]}], targets: [[0,0],[7,3],[5,6]], obstacles: [[4,0],[4,3],[4,7],[3,0],[3,7]], multiTarget: true, multiPiece: true },
+            { instruction: '🎉 GRAND MASTER FINALE! The ultimate chess challenge — you are a champion! 🏆', pieces: [{type:'king',pos:[7,4]},{type:'queen',pos:[7,3]},{type:'rook',pos:[7,0]},{type:'rook',pos:[7,7]},{type:'bishop',pos:[7,2]},{type:'knight',pos:[7,6]}], targets: [[0,0],[0,7],[0,4]], multiTarget: true, multiPiece: true, ultimate: true }
+        ]
+    }
+};
+
+// ── Meta ───────────────────────────────────────────────────
+const LEVELS_META = {
+    1: { name: 'Rook Roads 🚗',        description: 'Learn how the Rook moves like a car on straight roads!',   icon: '🚗', stars_to_unlock: 0,  exercises: 5 },
+    2: { name: 'Bishop Rails 🚂',      description: 'The Bishop travels on diagonal train tracks!',              icon: '🚂', stars_to_unlock: 10, exercises: 5 },
+    3: { name: "Knight's Tour ⭐",     description: 'The Knight jumps in an L-shape to collect stars!',          icon: '⭐', stars_to_unlock: 20, exercises: 6 },
+    4: { name: 'Pawn Wars ⚔️',         description: 'Pawns march forward like little soldiers!',                 icon: '⚔️', stars_to_unlock: 30, exercises: 5 },
+    5: { name: 'Royal Safety 👑',      description: 'Learn how the King and Queen move and stay safe!',          icon: '👑', stars_to_unlock: 40, exercises: 6 },
+    6: { name: 'Mini Chess Master 🏆', description: 'Put it all together in fun mini-games!',                    icon: '🏆', stars_to_unlock: 50, exercises: 8 },
+    7: { name: 'Piece Pairs 🤝',       description: 'Team up two pieces and collect stars together!',            icon: '🤝', stars_to_unlock: 65, exercises: 6 },
+    8: { name: 'Grand Master! 🏅',     description: 'The ultimate challenge — use ALL your skills!',             icon: '🏅', stars_to_unlock: 80, exercises: 6 }
+};
+
+const ACHIEVEMENTS_META = {
+    first_star:    { name: 'First Star!',    icon: '⭐', description: 'Earned your first star!' },
+    rook_master:   { name: 'Rook Master',    icon: '🚗', description: 'Completed all Rook exercises!' },
+    bishop_master: { name: 'Bishop Master',  icon: '🚂', description: 'Completed all Bishop exercises!' },
+    knight_master: { name: 'Knight Master',  icon: '🐴', description: 'Completed all Knight exercises!' },
+    pawn_master:   { name: 'Pawn Master',    icon: '⚔️', description: 'Completed all Pawn exercises!' },
+    royal_master:  { name: 'Royal Master',   icon: '👑', description: 'Completed all Royal exercises!' },
+    chess_champion:{ name: 'Chess Champion', icon: '🏆', description: 'Completed Mini Chess Master!' },
+    pairs_master:  { name: 'Pairs Master',   icon: '🤝', description: 'Completed all Piece Pairs exercises!' },
+    grand_master:  { name: 'Grand Master!',  icon: '🏅', description: 'Completed the ultimate challenge!' },
+    speed_star:    { name: 'Speed Star',     icon: '⚡', description: 'Completed an exercise in under 30 seconds!' },
+    perfect_week:  { name: 'Perfect Week',   icon: '🌟', description: 'Practiced 5 days in a row!' }
+};
+
+// ══════════════════════════════════════════════════════════
+//  STARTUP — no server auth; just check localStorage name
+// ══════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', function () {
+    const playerName = localStorage.getItem('chess_player_name');
+    if (!playerName) {
+        // Show name-entry overlay for first launch
+        document.getElementById('name-entry-overlay').style.display = 'flex';
+        const input = document.getElementById('player-name-input');
+        input.addEventListener('keydown', e => { if (e.key === 'Enter') startWithName(); });
+        setTimeout(() => input.focus(), 300);
+    } else {
+        initApp();
+    }
+});
+
+function startWithName() {
+    const input = document.getElementById('player-name-input');
+    const name = input.value.trim();
+    if (!name) {
+        input.style.borderColor = '#FF6B6B';
+        input.placeholder = 'Please enter your name! 😊';
+        setTimeout(() => { input.style.borderColor = '#e9ecef'; input.placeholder = 'Enter your name…'; }, 2000);
+        return;
+    }
+    localStorage.setItem('chess_player_name', name);
+    document.getElementById('name-entry-overlay').style.display = 'none';
+    initApp();
+}
+
+function initApp() {
+    initializeLevelsAndAchievements();
+    initGameUI();
+    loadProgress();
+    updateUI();
+    setupEventListeners();
+}
+
+// ── Build sidebar levels & achievements ────────────────────
+function initializeLevelsAndAchievements() {
+    const levelList = document.getElementById('level-list');
+    if (levelList) {
+        levelList.innerHTML = '';
+        Object.entries(LEVELS_META).forEach(([levelNum, levelData]) => {
+            const card = document.createElement('div');
+            card.className = 'level-card';
+            card.dataset.level = levelNum;
+            card.dataset.starsRequired = levelData.stars_to_unlock;
+            card.innerHTML = `
+                <div class="level-icon">${levelData.icon}</div>
+                <div class="level-info">
+                    <h3 class="level-name">${levelData.name}</h3>
+                    <p class="level-desc">${levelData.description}</p>
+                    <div class="level-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" data-level="${levelNum}" style="width:0%"></div>
+                        </div>
+                        <span class="progress-text">
+                            <span class="progress-current" data-level="${levelNum}">0</span>/${levelData.exercises}
+                        </span>
+                    </div>
+                </div>
+                <div class="lock-overlay">
+                    <span class="lock-icon">🔒</span>
+                    <span class="unlock-text">${levelData.stars_to_unlock} ⭐</span>
+                </div>`;
+            levelList.appendChild(card);
+        });
+    }
+
+    const achievementsList = document.getElementById('achievements-list');
+    if (achievementsList) {
+        achievementsList.innerHTML = '';
+        Object.entries(ACHIEVEMENTS_META).forEach(([key, ach]) => {
+            const badge = document.createElement('div');
+            badge.className = 'achievement-badge locked';
+            badge.dataset.achievement = key;
+            badge.title = ach.description;
+            badge.innerHTML = `<span class="achievement-icon">${ach.icon}</span><span class="achievement-name">${ach.name}</span>`;
+            achievementsList.appendChild(badge);
+        });
+    }
+}
+
+function setupEventListeners() {
+    setTimeout(() => {
+        document.querySelectorAll('.level-card').forEach(card => {
+            card.addEventListener('click', function () {
+                const level = parseInt(this.dataset.level);
+                const starsRequired = parseInt(this.dataset.starsRequired);
+                if (!this.classList.contains('locked')) {
+                    startLevel(level);
+                } else {
+                    showCelebration(`Need ${starsRequired} ⭐ to unlock!`, 2000);
+                }
+            });
+        });
+    }, 100);
+}
+
+// ══════════════════════════════════════════════════════════
+//  PLAYER (no JWT — just localStorage name)
+// ══════════════════════════════════════════════════════════
+function initGameUI() {
+    const name = localStorage.getItem('chess_player_name') || 'Player';
+    const el = document.getElementById('player-name');
+    if (el) el.textContent = name;
+}
+
+function logoutPlayer() {
+    localStorage.removeItem('chess_player_name');
+    window.location.reload();
+}
+
+// ══════════════════════════════════════════════════════════
+//  PROGRESS  —  localStorage instead of server API
+// ══════════════════════════════════════════════════════════
+function _progressKey() {
+    const name = localStorage.getItem('chess_player_name') || 'default';
+    return 'chess_progress_' + name;
+}
+
+function loadProgress() {
+    try {
+        const saved = localStorage.getItem(_progressKey());
+        const data  = saved ? JSON.parse(saved) : {};
+
+        gameState.progress = {
+            total_stars:    data.totalStars    || 0,
+            current_level:  data.currentLevel  || 1,
+            achievements:   data.achievements  || [],
+            level_progress: mapLevelProgress(data.levelProgress || {}),
+            days_practiced: data.daysPracticed || []
+        };
+        // Raw levelProgress for first-completion detection
+        gameState.dbLevelProgress = data.levelProgress || {};
+        updateUI();
+    } catch (err) {
+        console.error('Failed to load progress:', err);
+    }
+}
+
+function saveProgress(stars, time) {
+    try {
+        const config     = LEVEL_CONFIGS[gameState.currentLevel];
+        const levelKey   = String(gameState.currentLevel);
+        const exerciseIdx = gameState.currentExercise;
+
+        const existingLP = gameState.dbLevelProgress || {};
+        const thisLevel  = existingLP[levelKey] || { starsEarned: 0, exercisesCompleted: [] };
+
+        // Only award stars on first-time completion
+        const isFirstCompletion = !thisLevel.exercisesCompleted.includes(exerciseIdx);
+        if (isFirstCompletion) {
+            thisLevel.exercisesCompleted.push(exerciseIdx);
+            thisLevel.starsEarned = (thisLevel.starsEarned || 0) + stars;
+        }
+        existingLP[levelKey]     = thisLevel;
+        gameState.dbLevelProgress = existingLP;
+
+        const starsToAdd    = isFirstCompletion ? stars : 0;
+        const newTotalStars = (gameState.progress.total_stars || 0) + starsToAdd;
+        const achievements  = [...(gameState.progress.achievements || [])];
+
+        const achievementMap = {
+            '1':'rook_master','2':'bishop_master','3':'knight_master',
+            '4':'pawn_master','5':'royal_master', '6':'chess_champion',
+            '7':'pairs_master','8':'grand_master'
+        };
+        if (newTotalStars >= 1 && !achievements.includes('first_star')) achievements.push('first_star');
+        if (isFirstCompletion && thisLevel.exercisesCompleted.length >= config.exercises.length) {
+            const a = achievementMap[levelKey];
+            if (a && !achievements.includes(a)) achievements.push(a);
+        }
+        if (isFirstCompletion && time < 30 && !achievements.includes('speed_star')) achievements.push('speed_star');
+
+        const nextLevel = thisLevel.exercisesCompleted.length >= config.exercises.length
+            ? Math.min(8, gameState.currentLevel + 1)
+            : gameState.currentLevel;
+
+        // Persist
+        const progressData = { currentLevel: nextLevel, totalStars: newTotalStars, achievements, levelProgress: existingLP };
+        localStorage.setItem(_progressKey(), JSON.stringify(progressData));
+
+        gameState.progress.total_stars    = newTotalStars;
+        gameState.progress.current_level  = nextLevel;
+        gameState.progress.achievements   = achievements;
+        gameState.progress.level_progress = mapLevelProgress(existingLP);
+        updateUI();
+
+    } catch (err) {
+        console.error('Failed to save progress:', err);
+    }
+}
+
+function mapLevelProgress(lp) {
+    const out = {};
+    for (const [k, v] of Object.entries(lp)) {
+        out[k] = v && v.exercisesCompleted ? v.exercisesCompleted.length : 0;
+    }
+    return out;
+}
+
+// ── Reset progress ─────────────────────────────────────────
+function showResetConfirm() { document.getElementById('reset-modal').classList.add('visible'); }
+function hideResetConfirm() { document.getElementById('reset-modal').classList.remove('visible'); }
+
+function resetProgress() {
+    localStorage.removeItem(_progressKey());
+    gameState.progress = { total_stars: 0, current_level: 1, achievements: [], level_progress: {}, days_practiced: [] };
+    gameState.dbLevelProgress = {};
+    gameState.starsEarned = 0;
+    gameState.currentLevel = 1;
+    gameState.currentExercise = 1;
+    gameState.selectedSquare = null;
+    gameState.exerciseData = null;
+    hideResetConfirm();
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('welcome-screen').classList.add('active');
+    updateUI();
+    showCelebration('Progress reset! Ready for a fresh start! 🌟', 2500);
+}
+
+// ══════════════════════════════════════════════════════════
+//  GAME NAVIGATION
+// ══════════════════════════════════════════════════════════
+function startLearning() {
+    document.getElementById('welcome-screen').classList.remove('active');
+    document.getElementById('game-screen').classList.add('active');
+    startLevel(gameState.progress.current_level);
+}
+
+function backToMenu() {
+    document.getElementById('game-screen').classList.remove('active');
+    document.getElementById('completion-screen').classList.remove('active');
+    document.getElementById('welcome-screen').classList.add('active');
+    updateUI();
+}
+
+function startLevel(levelNum) {
+    gameState.currentLevel    = levelNum;
+    gameState.currentExercise = 1;
+    gameState.starsEarned     = 0;
+
+    document.getElementById('welcome-screen').classList.remove('active');
+    document.getElementById('completion-screen').classList.remove('active');
+    document.getElementById('game-screen').classList.add('active');
+
+    const config = LEVEL_CONFIGS[levelNum];
+    document.getElementById('game-title').textContent       = config.name;
+    document.getElementById('game-description').textContent = config.exercises[0].instruction;
+    document.getElementById('total-exercises').textContent  = config.exercises.length;
+
+    startExercise();
+}
+
+function continueToNextLevel() {
+    const next = gameState.currentLevel + 1;
+    if (next <= 8) {          // covers all 8 levels
+        startLevel(next);
+    } else {
+        backToMenu();
+    }
+}
+
+// ══════════════════════════════════════════════════════════
+//  EXERCISE
+// ══════════════════════════════════════════════════════════
+function startExercise() {
+    const config   = LEVEL_CONFIGS[gameState.currentLevel];
+    const exercise = config.exercises[gameState.currentExercise - 1];
+
+    gameState.exerciseData      = exercise;
+    gameState.exerciseStartTime = Date.now();
+    gameState.selectedSquare    = null;
+
+    // Always reset collected targets so retrying starts clean
+    exercise.collectedTargets = [];
+
+    document.getElementById('current-exercise').textContent   = gameState.currentExercise;
+    document.getElementById('instructions-text').textContent  = exercise.instruction;
+
+    // Per-exercise star HUD (not cumulative level total)
+    const starTotal = exercise.targets ? exercise.targets.length : (exercise.target ? 1 : 0);
+    document.getElementById('game-stars-count').textContent = 0;
+    document.getElementById('game-stars-total').textContent = starTotal;
+
+    // Reset board
+    gameState.board = Array(8).fill(null).map(() => Array(8).fill(null));
+
+    if (exercise.multiPiece) {
+        exercise.pieces.forEach(p => {
+            const [r, c] = p.pos;
+            gameState.board[r][c] = { type: p.type, color: p.enemy ? 'black' : 'white' };
+        });
+    } else {
+        const pieceType = exercise.piece || config.piece;
+        const [r, c] = exercise.start;
+        gameState.board[r][c] = { type: pieceType, color: 'white' };
+    }
+
+    renderBoard();
+    speak(exercise.instruction);
+}
+
+// ══════════════════════════════════════════════════════════
+//  BOARD RENDERING
+// ══════════════════════════════════════════════════════════
+function renderBoard() {
+    const boardEl  = document.getElementById('chess-board');
+    boardEl.innerHTML = '';
+    const exercise = gameState.exerciseData;
+
+    for (let row = 0; row < 8; row++) {
+        for (let col = 0; col < 8; col++) {
+            const sq = document.createElement('div');
+            sq.className  = `square ${(row + col) % 2 === 0 ? 'light' : 'dark'}`;
+            sq.dataset.row = row;
+            sq.dataset.col = col;
+
+            // Single target
+            if (exercise.target && exercise.target[0] === row && exercise.target[1] === col) {
+                sq.classList.add('target');
+                sq.innerHTML = '<span style="font-size:2em;">🎯</span>';
+            }
+            // Multi-targets
+            if (exercise.targets) {
+                const isTarget = exercise.targets.some(([r,c]) => r===row && c===col);
+                if (isTarget && !exercise.collectedTargets?.some(([r,c]) => r===row && c===col)) {
+                    sq.classList.add('target');
+                    sq.innerHTML = '<span style="font-size:2em;">⭐</span>';
+                }
+            }
+            // Obstacles
+            if (exercise.obstacles?.some(([r,c]) => r===row && c===col)) {
+                sq.innerHTML = '<span style="font-size:2em;">🚧</span>';
+            }
+            // Danger zones
+            if (exercise.dangerZones?.some(([r,c]) => r===row && c===col)) {
+                sq.style.background = '#FF6B6B';
+                sq.innerHTML = '<span style="font-size:1.5em;">⚠️</span>';
+            }
+            // Piece
+            const piece = gameState.board[row][col];
+            if (piece) {
+                const el = document.createElement('span');
+                el.className  = 'piece';
+                el.textContent = PIECES[piece.type][piece.color];
+                el.style.cursor = piece.color === 'white' ? 'pointer' : 'default';
+                sq.appendChild(el);
+            }
+
+            sq.addEventListener('click', () => handleSquareClick(row, col));
+            boardEl.appendChild(sq);
+        }
+    }
+}
+
+// ── Click handler ──────────────────────────────────────────
+function handleSquareClick(row, col) {
+    const piece = gameState.board[row][col];
+
+    if (piece && piece.color === 'white') {
+        gameState.selectedSquare = [row, col];
+        highlightValidMoves(row, col);
+        return;
+    }
+
+    if (gameState.selectedSquare) {
+        const [fromRow, fromCol] = gameState.selectedSquare;
+        const validMoves = getValidMoves(fromRow, fromCol);
+        const isValid    = validMoves.some(([r,c]) => r===row && c===col);
+
+        if (isValid) {
+            movePiece(fromRow, fromCol, row, col);
+        } else {
+            playSound('error');
+            showCelebration('Invalid move! Try again! 🤔', 1500);
+        }
+        gameState.selectedSquare = null;
+        renderBoard();
+    }
+}
+
+// ── Ray helper (sliding pieces) ────────────────────────────
+function addRayMoves(moves, row, col, dr, dc) {
+    let r = row + dr, c = col + dc;
+    while (r >= 0 && r < 8 && c >= 0 && c < 8) {
+        if (gameState.board[r][c]) break;
+        if (isObstacle(r, c)) break;
+        moves.push([r, c]);
+        r += dr; c += dc;
+    }
+}
+
+// ── Valid moves ────────────────────────────────────────────
+function getValidMoves(row, col) {
+    const piece    = gameState.board[row][col];
+    if (!piece) return [];
+    const moves    = [];
+    const exercise = gameState.exerciseData;
+
+    switch (piece.type) {
+        case 'rook':
+            addRayMoves(moves,row,col, 1, 0);
+            addRayMoves(moves,row,col,-1, 0);
+            addRayMoves(moves,row,col, 0, 1);
+            addRayMoves(moves,row,col, 0,-1);
+            break;
+        case 'bishop':
+            addRayMoves(moves,row,col, 1, 1);
+            addRayMoves(moves,row,col, 1,-1);
+            addRayMoves(moves,row,col,-1, 1);
+            addRayMoves(moves,row,col,-1,-1);
+            break;
+        case 'knight':
+            [[row+2,col+1],[row+2,col-1],[row-2,col+1],[row-2,col-1],
+             [row+1,col+2],[row+1,col-2],[row-1,col+2],[row-1,col-2]]
+            .forEach(([r,c]) => {
+                if (r>=0&&r<8&&c>=0&&c<8&&!isObstacle(r,c)&&!gameState.board[r][c]) moves.push([r,c]);
+            });
+            break;
+        case 'pawn':
+            if (row>0 && !isObstacle(row-1,col) && !gameState.board[row-1][col]) {
+                moves.push([row-1,col]);
+                if (exercise.firstMove && row===6 && !isObstacle(row-2,col) && !gameState.board[row-2][col]) {
+                    moves.push([row-2,col]);
+                }
+            }
+            if (exercise.captures) {
+                [[row-1,col-1],[row-1,col+1]].forEach(([r,c]) => {
+                    if (r>=0&&c>=0&&c<8 && exercise.captures.some(([cr,cc])=>cr===r&&cc===c)) moves.push([r,c]);
+                });
+            }
+            break;
+        case 'king':
+            for (let dr=-1; dr<=1; dr++) {
+                for (let dc=-1; dc<=1; dc++) {
+                    if (dr===0&&dc===0) continue;
+                    const r=row+dr, c=col+dc;
+                    if (r>=0&&r<8&&c>=0&&c<8&&!isObstacle(r,c)&&!gameState.board[r][c]&&!isDangerZone(r,c)) moves.push([r,c]);
+                }
+            }
+            break;
+        case 'queen':
+            addRayMoves(moves,row,col, 1, 0); addRayMoves(moves,row,col,-1, 0);
+            addRayMoves(moves,row,col, 0, 1); addRayMoves(moves,row,col, 0,-1);
+            addRayMoves(moves,row,col, 1, 1); addRayMoves(moves,row,col, 1,-1);
+            addRayMoves(moves,row,col,-1, 1); addRayMoves(moves,row,col,-1,-1);
+            break;
+    }
+    return moves;
+}
+
+function isObstacle(row,col) { return gameState.exerciseData.obstacles?.some(([r,c])=>r===row&&c===col) || false; }
+function isDangerZone(row,col){ return gameState.exerciseData.dangerZones?.some(([r,c])=>r===row&&c===col)|| false; }
+
+// ── Move highlighting ──────────────────────────────────────
+function highlightValidMoves(row, col) {
+    renderBoard();
+    getValidMoves(row, col).forEach(([r,c]) => {
+        const sq = document.querySelector(`[data-row="${r}"][data-col="${c}"]`);
+        if (sq) sq.classList.add('valid-move');
+    });
+    const sel = document.querySelector(`[data-row="${row}"][data-col="${col}"]`);
+    if (sel) sel.classList.add('selected');
+}
+
+// ── Move piece ─────────────────────────────────────────────
+function movePiece(fromRow, fromCol, toRow, toCol) {
+    gameState.board[toRow][toCol]   = gameState.board[fromRow][fromCol];
+    gameState.board[fromRow][fromCol] = null;
+
+    const exercise = gameState.exerciseData;
+
+    // Single-target exercise
+    if (exercise.target && exercise.target[0]===toRow && exercise.target[1]===toCol) {
+        document.getElementById('game-stars-count').textContent = 1;
+        exerciseComplete();
+        return;
+    }
+
+    // Multi-target exercise
+    if (exercise.targets) {
+        if (!exercise.collectedTargets) exercise.collectedTargets = [];
+        const hitTarget      = exercise.targets.some(([r,c]) => r===toRow && c===toCol);
+        const alreadyCollected = exercise.collectedTargets.some(([r,c]) => r===toRow && c===toCol);
+
+        if (hitTarget && !alreadyCollected) {
+            exercise.collectedTargets.push([toRow, toCol]);
+            document.getElementById('game-stars-count').textContent = exercise.collectedTargets.length;
+            playSound('success');
+            showCelebration('Star collected! ⭐', 1000);
+            if (exercise.collectedTargets.length === exercise.targets.length) {
+                exerciseComplete();
+                return;
+            }
+        }
+    }
+
+    // Danger zone
+    if (isDangerZone(toRow, toCol)) {
+        playSound('error');
+        showCelebration('Danger! The King is not safe! ⚠️', 2000);
+        setTimeout(startExercise, 2000);
+        return;
+    }
+
+    renderBoard();
+}
+
+// ── Exercise complete ──────────────────────────────────────
+function exerciseComplete() {
+    const timeSpent        = (Date.now() - gameState.exerciseStartTime) / 1000;
+    const starsForExercise = timeSpent < 30 ? 3 : timeSpent < 60 ? 2 : 1;
+
+    gameState.starsEarned += starsForExercise;
+    playSound('success');
+    showCelebration('Amazing! ⭐⭐⭐', 2000);
+    saveProgress(starsForExercise, timeSpent);
+
+    setTimeout(() => {
+        const config = LEVEL_CONFIGS[gameState.currentLevel];
+        if (gameState.currentExercise < config.exercises.length) {
+            gameState.currentExercise++;
+            startExercise();
+        } else {
+            levelComplete();
+        }
+    }, 2000);
+}
+
+// ── Level complete ─────────────────────────────────────────
+function levelComplete() {
+    document.getElementById('game-screen').classList.remove('active');
+    document.getElementById('completion-screen').classList.add('active');
+
+    const config = LEVEL_CONFIGS[gameState.currentLevel];
+    document.getElementById('completed-level-name').textContent = config.name;
+    document.getElementById('stars-earned').textContent         = gameState.starsEarned;
+    document.getElementById('exercises-done').textContent       = config.exercises.length;
+
+    const newAchievements = checkNewAchievements();
+    if (newAchievements.length > 0) {
+        document.getElementById('new-achievements').style.display = 'block';
+        document.getElementById('new-achievement-list').innerHTML =
+            newAchievements.map(a => `<div style="font-size:2em;margin:10px;">${a.icon} ${a.name}</div>`).join('');
+    } else {
+        document.getElementById('new-achievements').style.display = 'none';
+    }
+
+    playSound('success');
+    showCelebration('Level Complete! 🎉', 3000);
+    speak(`Congratulations! You completed ${config.name}!`);
+    updateUI();
+}
+
+// ── Helper buttons ─────────────────────────────────────────
+function showHint() {
+    const exercise = gameState.exerciseData;
+    const target   = exercise.target || (exercise.targets && exercise.targets[0]);
+    if (target) {
+        const sq = document.querySelector(`[data-row="${target[0]}"][data-col="${target[1]}"]`);
+        if (sq) { sq.classList.add('hint'); setTimeout(() => sq.classList.remove('hint'), 3000); }
+    }
+    speak("Look for the glowing square! That's where you need to go!");
+    showCelebration('Look for the hint! 💡', 2000);
+}
+
+function resetExercise() { startExercise(); speak("Let's try again! You can do it!"); }
+function nextExercise() {
+    const config = LEVEL_CONFIGS[gameState.currentLevel];
+    if (gameState.currentExercise < config.exercises.length) { gameState.currentExercise++; startExercise(); }
+}
+
+// ── Achievements ───────────────────────────────────────────
+function checkNewAchievements() {
+    const newA = [];
+    const ach  = gameState.progress.achievements;
+    const checks = {
+        first_star:    () => gameState.progress.total_stars >= 1,
+        rook_master:   () => gameState.progress.level_progress['1'] >= 5,
+        bishop_master: () => gameState.progress.level_progress['2'] >= 5,
+        knight_master: () => gameState.progress.level_progress['3'] >= 6,
+        pawn_master:   () => gameState.progress.level_progress['4'] >= 5,
+        royal_master:  () => gameState.progress.level_progress['5'] >= 6,
+        chess_champion:() => gameState.progress.level_progress['6'] >= 8,
+        pairs_master:  () => gameState.progress.level_progress['7'] >= 6,
+        grand_master:  () => gameState.progress.level_progress['8'] >= 6
+    };
+    Object.keys(checks).forEach(key => {
+        if (!ach.includes(key) && checks[key]()) {
+            newA.push({ key, icon: ACHIEVEMENTS_META[key]?.icon || '🏅', name: ACHIEVEMENTS_META[key]?.name || key });
+        }
+    });
+    return newA;
+}
+
+// ── Update UI ──────────────────────────────────────────────
+function updateUI() {
+    document.getElementById('total-stars').textContent          = gameState.progress.total_stars;
+    document.getElementById('current-level-display').textContent = `Level ${gameState.progress.current_level}`;
+
+    document.querySelectorAll('.level-card').forEach(card => {
+        const level         = parseInt(card.dataset.level);
+        const starsRequired = parseInt(card.dataset.starsRequired);
+        card.classList.toggle('locked', gameState.progress.total_stars < starsRequired);
+
+        const config   = LEVEL_CONFIGS[level];
+        const progress = gameState.progress.level_progress[level] || 0;
+        card.classList.toggle('completed', progress >= config.exercises.length);
+
+        const pct = (progress / config.exercises.length) * 100;
+        const bar  = card.querySelector(`.progress-fill[data-level="${level}"]`);
+        const cur  = card.querySelector(`.progress-current[data-level="${level}"]`);
+        if (bar) bar.style.width  = `${pct}%`;
+        if (cur) cur.textContent  = progress;
+
+        card.classList.toggle('active', level === gameState.progress.current_level);
+    });
+
+    document.querySelectorAll('.achievement-badge').forEach(badge => {
+        const key = badge.dataset.achievement;
+        const has = gameState.progress.achievements.includes(key);
+        badge.classList.toggle('locked',   !has);
+        badge.classList.toggle('unlocked',  has);
+    });
+}
+
+// ── Celebration overlay ────────────────────────────────────
+function showCelebration(message, duration = 2000) {
+    const overlay = document.getElementById('celebration-overlay');
+    overlay.querySelector('.celebration-text').textContent = message;
+    overlay.classList.add('active');
+    createConfetti(overlay.querySelector('.confetti'));
+    setTimeout(() => overlay.classList.remove('active'), duration);
+}
+
+function createConfetti(container) {
+    container.innerHTML = '';
+    const colors = ['#FF6B6B','#4ECDC4','#FFE66D','#6C5CE7','#51CF66'];
+    for (let i = 0; i < 50; i++) {
+        const c = document.createElement('div');
+        c.style.cssText = `position:absolute;width:10px;height:10px;background:${colors[Math.floor(Math.random()*5)]};left:${Math.random()*100}%;top:-10px;opacity:${Math.random()};transform:rotate(${Math.random()*360}deg);animation:fall ${2+Math.random()*2}s linear`;
+        container.appendChild(c);
+    }
+}
+
+// Inject fall keyframe
+const _ks = document.createElement('style');
+_ks.textContent = `@keyframes fall { to { transform: translateY(100vh) rotate(720deg); opacity: 0; } }`;
+document.head.appendChild(_ks);
+
+// ── Text-to-Speech ─────────────────────────────────────────
+function speak(text) {
+    if ('speechSynthesis' in window) {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.rate = 0.9; u.pitch = 1.2; u.volume = 0.8;
+        const voices = speechSynthesis.getVoices();
+        const v = voices.find(v => v.name.includes('Female') || v.name.includes('Google US English'));
+        if (v) u.voice = v;
+        speechSynthesis.speak(u);
+    }
+}
+function speakInstructions() { speak(document.getElementById('instructions-text').textContent); }
+if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
+
+// ── Sound effects ──────────────────────────────────────────
+function playSound(type) {
+    try {
+        const ctx  = new (window.AudioContext || window.webkitAudioContext)();
+        const osc  = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        if (type === 'success') {
+            osc.frequency.value = 800;
+            gain.gain.setValueAtTime(0.3, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+            osc.start(); osc.stop(ctx.currentTime + 0.5);
+        } else {
+            osc.frequency.value = 200;
+            gain.gain.setValueAtTime(0.2, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+            osc.start(); osc.stop(ctx.currentTime + 0.3);
+        }
+    } catch(_) {}
+}
+
+// ── Mobile tab switcher ────────────────────────────────────
+function showMobileTab(tab, btn) {
+    document.querySelectorAll('.mobile-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    const sidebar  = document.getElementById('sidebar-panel');
+    const gameArea = document.querySelector('.game-area');
+    const levelList  = sidebar.querySelector('.level-list');
+    const achievSect = sidebar.querySelector('.achievements-section');
+    if (tab === 'game') {
+        sidebar.style.display  = 'none';
+        gameArea.style.display = 'block';
+    } else if (tab === 'journey') {
+        sidebar.style.display  = 'block';
+        gameArea.style.display = 'none';
+        if (levelList)  levelList.style.display  = 'flex';
+        if (achievSect) achievSect.style.display = 'none';
+    } else {
+        sidebar.style.display  = 'block';
+        gameArea.style.display = 'none';
+        if (levelList)  levelList.style.display  = 'none';
+        if (achievSect) achievSect.style.display = 'block';
+    }
+}
+</script>
+</body>
+</html>
